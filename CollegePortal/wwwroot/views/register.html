@@ -1,0 +1,14 @@
+﻿<h4>Register</h4>
+<form ng-submit="register()" class="col-md-4">
+    <input class="form-control mb-2" placeholder="Name" ng-model="user.name" required />
+    <input class="form-control mb-2" type="date" ng-model="user.dob" required />
+    <select class="form-select mb-2" ng-model="user.designation">
+        <option>Student</option>
+        <option>Teacher</option>
+    </select>
+    <input class="form-control mb-2" type="email" placeholder="Email" ng-model="user.email" required />
+    <input class="form-control mb-2" type="password" placeholder="Password (min 6)" ng-model="user.password" required />
+    <button class="btn btn-success">Register</button>
+    <a href="#!/login" class="ms-2">Back to login</a>
+    <div class="text-danger mt-2" ng-if="error">{{ error }}</div>
+</form>

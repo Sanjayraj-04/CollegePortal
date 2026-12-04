@@ -1,0 +1,8 @@
+﻿<h4>Login</h4>
+<form ng-submit="login()" class="col-md-4">
+    <input class="form-control mb-2" type="email" placeholder="Email" ng-model="creds.email" required />
+    <input class="form-control mb-2" type="password" placeholder="Password" ng-model="creds.password" required />
+    <button class="btn btn-primary" id="loginBtn">Login</button>
+    <a href="#!/register" class="ms-2">Register</a>
+    <div class="text-danger mt-2" ng-if="error">{{ error }}</div>
+</form>

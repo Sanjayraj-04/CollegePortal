@@ -1,0 +1,17 @@
+@CollegePortal_HostAddress = http://localhost:5203
+
+### 1. Register a teacher
+POST {{CollegePortal_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Ann Teacher", "dob": "1985-05-10", "designation": "Teacher", "email": "ann@test.com", "password": "Pass@123" }
+
+### 2. Login (copy the token from the response)
+POST {{CollegePortal_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "ann@test.com", "password": "Pass@123" }
+
+### 3. Get courses (paste your token after Bearer)
+GET {{CollegePortal_HostAddress}}/api/courses
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQW5uIFRlYWNoZXIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9lbWFpbGFkZHJlc3MiOiJhbm5AdGVzdC5jb20iLCJodHRwOi8vc2NoZW1hcy5taWNyb3NvZnQuY29tL3dzLzIwMDgvMDYvaWRlbnRpdHkvY2xhaW1zL3JvbGUiOiJUZWFjaGVyIiwiZXhwIjoxNzk2MzYzMzk0LCJpc3MiOiJDb2xsZWdlUG9ydGFsIiwiYXVkIjoiQ29sbGVnZVBvcnRhbFVzZXJzIn0.wHGGlBATXPcULhl6oo8jUEMtDoJeXayjMf36-8AkVCY

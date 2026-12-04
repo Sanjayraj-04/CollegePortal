@@ -1,0 +1,27 @@
+﻿<h4>Courses</h4>
+<div class="text-danger" ng-if="error">{{ error }}</div>
+
+<form ng-if="isTeacher" ng-submit="save()" class="row g-2 mb-3">
+    <div class="col"><input class="form-control" placeholder="Title" ng-model="form.title" required /></div>
+    <div class="col"><input class="form-control" placeholder="Description" ng-model="form.description" /></div>
+    <div class="col-2"><input class="form-control" type="number" placeholder="Credits" ng-model="form.credits" required /></div>
+    <div class="col-auto">
+        <button class="btn btn-primary">{{ form.id ? 'Update' : 'Add' }}</button>
+        <button type="button" class="btn btn-secondary" ng-click="reset()">Clear</button>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead><tr><th>Title</th><th>Description</th><th>Credits</th><th ng-if="isTeacher">Actions</th></tr></thead>
+    <tbody>
+        <tr ng-repeat="c in courses">
+            <td>{{ c.title }}</td>
+            <td>{{ c.description }}</td>
+            <td>{{ c.credits }}</td>
+            <td ng-if="isTeacher">
+                <button class="btn btn-sm btn-warning" ng-click="edit(c)">Edit</button>
+                <button class="btn btn-sm btn-danger" ng-click="remove(c.id)">Delete</button>
+            </td>
+        </tr>
+    </tbody>
+</table>
