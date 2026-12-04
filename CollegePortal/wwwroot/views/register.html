@@ -1,14 +1,78 @@
-﻿<h4>Register</h4>
-<form ng-submit="register()" class="col-md-4">
-    <input class="form-control mb-2" placeholder="Name" ng-model="user.name" required />
-    <input class="form-control mb-2" type="date" ng-model="user.dob" required />
-    <select class="form-select mb-2" ng-model="user.designation">
-        <option>Student</option>
-        <option>Teacher</option>
-    </select>
-    <input class="form-control mb-2" type="email" placeholder="Email" ng-model="user.email" required />
-    <input class="form-control mb-2" type="password" placeholder="Password (min 6)" ng-model="user.password" required />
-    <button class="btn btn-success">Register</button>
-    <a href="#!/login" class="ms-2">Back to login</a>
-    <div class="text-danger mt-2" ng-if="error">{{ error }}</div>
-</form>
+﻿<div class="auth-wrap fade-in">
+    <div class="auth-hero" ng-include="'views/hero.html'"></div>
+    <div class="auth-form-side">
+        <div class="auth-form">
+            <h2 class="fw-bold mb-1">Create your account</h2>
+            <p class="text-muted mb-4">It only takes a minute.</p>
+
+            <div class="alert alert-danger py-2" ng-if="error"><i class="bi bi-exclamation-triangle me-1"></i>{{ error }}</div>
+
+            <form name="rf" novalidate ng-submit="submit(rf)">
+                <label class="form-label fw-semibold">I am a</label>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <button type="button" class="role-card" ng-class="{active: user.designation === 'Student'}" ng-click="user.designation = 'Student'">
+                            <i class="bi bi-backpack2"></i><div class="fw-bold">Student</div><div class="small text-muted">Browse courses</div>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" class="role-card" ng-class="{active: user.designation === 'Teacher'}" ng-click="user.designation = 'Teacher'">
+                            <i class="bi bi-easel2"></i><div class="fw-bold">Teacher</div><div class="small text-muted">Manage courses</div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-sm-7">
+                        <label class="form-label fw-semibold">Name</label>
+                        <input name="name" class="form-control" placeholder="Full name" ng-model="user.name" required
+                               ng-class="{'is-invalid': rf.name.$invalid && rf.$submitted}" />
+                        <div class="invalid-feedback">Name is required.</div>
+                    </div>
+                    <div class="col-12 col-sm-5">
+                        <label class="form-label fw-semibold">Date of birth</label>
+                        <input name="dob" type="date" class="form-control" max="{{ today | date:'yyyy-MM-dd' }}" ng-model="user.dob" required
+                               ng-class="{'is-invalid': rf.dob.$invalid && rf.$submitted}" />
+                        <div class="invalid-feedback">Pick a valid date.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input name="email" type="email" class="form-control" placeholder="you@college.com" ng-model="user.email" required
+                               ng-class="{'is-invalid': rf.email.$invalid && rf.$submitted}" />
+                        <div class="invalid-feedback">Enter a valid email.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <input name="pw" ng-attr-type="{{ showPw ? 'text' : 'password' }}" class="form-control" placeholder="Minimum 6 characters"
+                                   ng-model="user.password" ng-model-options="{allowInvalid: true}" ng-minlength="6" required
+                                   ng-class="{'is-invalid': rf.pw.$invalid && rf.$submitted}" />
+                            <button type="button" class="btn btn-outline-secondary" ng-click="showPw = !showPw" tabindex="-1">
+                                <i class="bi" ng-class="showPw ? 'bi-eye-slash' : 'bi-eye'"></i>
+                            </button>
+                            <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                        </div>
+                        <div ng-show="user.password">
+                            <div class="strength">
+                                <span ng-class="strength() >= 1 ? 's' + strength() : ''"></span><span ng-class="strength() >= 2 ? 's' + strength() : ''"></span>
+                                <span ng-class="strength() >= 3 ? 's' + strength() : ''"></span><span ng-class="strength() >= 4 ? 's' + strength() : ''"></span>
+                            </div>
+                            <small class="text-muted">Strength: {{ strengthLabel() }}</small>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Confirm password</label>
+                        <input name="confirm" type="password" class="form-control" placeholder="Repeat password" ng-model="confirm"
+                               ng-class="{'is-invalid': mismatch() || (rf.$submitted && !confirm)}" />
+                        <div class="invalid-feedback">Passwords do not match.</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-brand w-100 py-2 mt-4" ng-disabled="loading">
+                    <span class="spinner-border spinner-border-sm me-2" ng-if="loading"></span>{{ loading ? 'Creating account...' : 'Create account' }}
+                </button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">Already registered? <a href="#!/login" class="fw-semibold">Back to login</a></p>
+        </div>
+    </div>
+</div>

@@ -1,27 +1,191 @@
-﻿<h4>Courses</h4>
-<div class="text-danger" ng-if="error">{{ error }}</div>
+﻿<div class="container pb-5 pt-4 fade-in">
 
-<form ng-if="isTeacher" ng-submit="save()" class="row g-2 mb-3">
-    <div class="col"><input class="form-control" placeholder="Title" ng-model="form.title" required /></div>
-    <div class="col"><input class="form-control" placeholder="Description" ng-model="form.description" /></div>
-    <div class="col-2"><input class="form-control" type="number" placeholder="Credits" ng-model="form.credits" required /></div>
-    <div class="col-auto">
-        <button class="btn btn-primary">{{ form.id ? 'Update' : 'Add' }}</button>
-        <button type="button" class="btn btn-secondary" ng-click="reset()">Clear</button>
+    <!-- Welcome banner -->
+    <div class="welcome mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
+            <div>
+                <div class="small opacity-75">{{ today | date:'EEEE, d MMMM y' }}</div>
+                <h2 class="fw-bold mb-1">{{ greeting() }}, {{ firstName() }}</h2>
+                <div class="opacity-90">{{ isTeacher ? 'Create, update and remove courses in the catalogue.' : 'Browse the course catalogue. You have read-only access.' }}</div>
+            </div>
+            <button ng-if="isTeacher" class="btn btn-light btn-lg fw-semibold" ng-click="openAdd()"><i class="bi bi-plus-circle me-2"></i>New course</button>
+            <span ng-if="!isTeacher" class="badge rounded-pill bg-light text-dark fs-6 px-3 py-2"><i class="bi bi-lock me-1"></i>Read-only access</span>
+        </div>
     </div>
-</form>
 
-<table class="table table-striped">
-    <thead><tr><th>Title</th><th>Description</th><th>Credits</th><th ng-if="isTeacher">Actions</th></tr></thead>
-    <tbody>
-        <tr ng-repeat="c in courses">
-            <td>{{ c.title }}</td>
-            <td>{{ c.description }}</td>
-            <td>{{ c.credits }}</td>
-            <td ng-if="isTeacher">
-                <button class="btn btn-sm btn-warning" ng-click="edit(c)">Edit</button>
-                <button class="btn btn-sm btn-danger" ng-click="remove(c.id)">Delete</button>
-            </td>
-        </tr>
-    </tbody>
-</table>
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="panel stat">
+                <div class="stat-icon tile g0"><i class="bi bi-journal-bookmark-fill"></i></div>
+                <div><div class="label">Courses</div><div class="value">{{ courses.length }}</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="panel stat">
+                <div class="stat-icon tile g2"><i class="bi bi-award-fill"></i></div>
+                <div><div class="label">Total credits</div><div class="value">{{ totalCredits() }}</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="panel stat">
+                <div class="stat-icon tile g3"><i class="bi bi-bar-chart-fill"></i></div>
+                <div><div class="label">Avg credits</div><div class="value">{{ avgCredits() | number:1 }}</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="panel stat">
+                <div class="stat-icon tile g4"><i class="bi bi-trophy-fill"></i></div>
+                <div class="overflow-hidden"><div class="label">Highest</div><div class="value fs-6 text-truncate">{{ maxCourse() ? maxCourse().title : '-' }}</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="panel p-3 mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-lg-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                    <input class="form-control" placeholder="Search courses..." ng-model="search" />
+                    <button class="btn btn-outline-secondary" ng-if="search" ng-click="$parent.search = ''"><i class="bi bi-x-lg"></i></button>
+                </div>
+            </div>
+            <div class="col-12 col-lg d-flex flex-wrap gap-2">
+                <button class="chip" ng-repeat="f in creditFilters" ng-class="{active: creditFilter === f.key}" ng-click="setFilter(f.key)">{{ f.label }}</button>
+            </div>
+            <div class="col-12 col-lg-auto d-flex gap-2">
+                <select class="form-select" ng-model="sortBy" style="min-width:150px">
+                    <option value="title">Title (A-Z)</option>
+                    <option value="-credits">Credits (high)</option>
+                    <option value="credits">Credits (low)</option>
+                </select>
+                <div class="btn-group">
+                    <button class="btn btn-outline-secondary" ng-class="{active: viewMode === 'grid'}" ng-click="viewMode = 'grid'" title="Grid"><i class="bi bi-grid-3x3-gap"></i></button>
+                    <button class="btn btn-outline-secondary" ng-class="{active: viewMode === 'list'}" ng-click="viewMode = 'list'" title="List"><i class="bi bi-list-ul"></i></button>
+                </div>
+                <button class="btn btn-outline-secondary" ng-click="exportCsv()" title="Export CSV"><i class="bi bi-download"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-danger d-flex justify-content-between align-items-center" ng-if="error">
+        <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</span>
+        <button class="btn btn-sm btn-outline-danger" ng-click="reload()">Retry</button>
+    </div>
+
+    <!-- Skeletons -->
+    <div class="row g-3" ng-if="loading">
+        <div class="col-12 col-md-6 col-xl-4" ng-repeat="n in skeletons">
+            <div class="panel p-3">
+                <div class="skeleton mb-3" style="height:46px;width:46px"></div><div class="skeleton mb-2" style="height:18px;width:60%"></div>
+                <div class="skeleton mb-2" style="height:12px"></div><div class="skeleton" style="height:12px;width:80%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty -->
+    <div class="empty-state" ng-if="!loading && !error && visible().length === 0">
+        <i class="bi bi-inbox"></i>
+        <h5 class="mt-3">No courses found</h5>
+        <p>Try a different search or filter{{ isTeacher ? ', or add a new course.' : '.' }}</p>
+        <button class="btn btn-outline-secondary" ng-click="clearFilters()">Clear filters</button>
+    </div>
+
+    <!-- Course cards -->
+    <div class="row g-3" ng-if="!loading">
+        <div ng-repeat="c in visible() track by c.id" ng-class="viewMode === 'grid' ? 'col-12 col-md-6 col-xl-4' : 'col-12'">
+            <div class="course-card" ng-class="[colorClass(c), viewMode === 'list' ? 'list-mode' : '']" ng-click="open(c)">
+                <div class="accent tile"></div>
+                <div class="body">
+                    <div class="d-flex gap-3 align-items-start info">
+                        <div class="mark tile">{{ c.title.charAt(0) | uppercase }}</div>
+                        <div class="flex-grow-1 min-w-0">
+                            <h5>{{ c.title }}</h5>
+                            <p class="desc">{{ c.description || 'No description provided.' }}</p>
+                        </div>
+                    </div>
+                    <div class="meta">
+                        <div class="meter mb-1"><div class="meter-fill tile" ng-style="{width: (c.credits * 10) + '%'}"></div></div>
+                        <div class="d-flex justify-content-between small text-muted"><span>Workload</span><span class="fw-semibold">{{ c.credits }} credits</span></div>
+                    </div>
+                    <div class="actions" ng-if="isTeacher">
+                        <button class="icon-btn" title="Edit" ng-click="edit(c); $event.stopPropagation()"><i class="bi bi-pencil-square"></i></button>
+                        <button class="icon-btn danger" title="Delete" ng-click="askDelete(c); $event.stopPropagation()"><i class="bi bi-trash3"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details modal (everyone) -->
+    <div class="backdrop" ng-if="selected" ng-click="closeDetails()"></div>
+    <div class="modal-card" ng-if="selected">
+        <div class="modal-head tile" ng-class="colorClass(selected)">
+            <button class="btn-close btn-close-white" ng-click="closeDetails()"></button>
+            <div class="mark-lg">{{ selected.title.charAt(0) | uppercase }}</div>
+            <h4 class="fw-bold mb-2">{{ selected.title }}</h4>
+            <span class="credit-pill">{{ selected.credits }} credits</span>
+        </div>
+        <div class="p-4">
+            <div class="small text-uppercase text-muted fw-semibold mb-1">About this course</div>
+            <p>{{ selected.description || 'No description provided.' }}</p>
+            <div class="small text-muted mb-1">Workload</div>
+            <div class="meter"><div class="meter-fill tile" ng-class="colorClass(selected)" ng-style="{width: (selected.credits * 10) + '%'}"></div></div>
+            <div class="d-flex gap-2 mt-4" ng-if="isTeacher">
+                <button class="btn btn-brand flex-fill" ng-click="edit(selected)"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+                <button class="btn btn-outline-danger flex-fill" ng-click="askDelete(selected)"><i class="bi bi-trash3 me-1"></i>Delete</button>
+            </div>
+            <div class="small text-muted mt-3" ng-if="!isTeacher"><i class="bi bi-lock me-1"></i>Only teachers can modify courses.</div>
+        </div>
+    </div>
+
+    <!-- Delete confirm (Teacher) -->
+    <div class="backdrop" ng-if="toDelete" ng-click="cancelDelete()"></div>
+    <div class="modal-card p-4 text-center" ng-if="toDelete">
+        <div class="mark-lg mx-auto tile g3"><i class="bi bi-trash3"></i></div>
+        <h5 class="fw-bold">Delete this course?</h5>
+        <p class="text-muted">"{{ toDelete.title }}" will be permanently removed.</p>
+        <div class="d-flex gap-2">
+            <button class="btn btn-light flex-fill border" ng-click="cancelDelete()">Cancel</button>
+            <button class="btn btn-danger flex-fill" ng-click="confirmDelete()">Yes, delete</button>
+        </div>
+    </div>
+
+    <!-- Add / Edit drawer (Teacher) -->
+    <div class="backdrop" ng-if="isTeacher && showForm" ng-click="reset()"></div>
+    <form name="cf" class="drawer" ng-if="isTeacher && showForm" novalidate ng-submit="cf.$valid && save()">
+        <div class="d-flex justify-content-between align-items-center p-4 border-bottom" style="border-color:var(--border)!important">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-journal-plus me-2 text-primary"></i>{{ form.id ? 'Edit course' : 'New course' }}</h5>
+            <button type="button" class="btn-close" ng-click="reset()"></button>
+        </div>
+        <div class="drawer-body">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Title</label>
+                <input name="title" class="form-control form-control-lg" ng-model="form.title" required maxlength="100" placeholder="e.g. Data Structures"
+                       ng-class="{'is-invalid': cf.title.$invalid && cf.$submitted}" />
+                <div class="invalid-feedback">Title is required.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Description</label>
+                <textarea name="description" rows="4" class="form-control" ng-model="form.description" maxlength="500" placeholder="What will students learn?"></textarea>
+                <div class="text-end small text-muted">{{ (form.description || '').length }}/500</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold d-flex justify-content-between">Credits <span class="credit-pill bg-primary text-white" style="background:var(--brand)!important">{{ form.credits }}</span></label>
+                <input name="credits" type="range" min="1" max="10" step="1" class="form-range" ng-model="form.credits" required />
+                <div class="d-flex justify-content-between small text-muted"><span>1</span><span>10</span></div>
+            </div>
+        </div>
+        <div class="drawer-foot">
+            <button type="button" class="btn btn-light border flex-fill" ng-click="reset()">Cancel</button>
+            <button class="btn btn-brand flex-fill">{{ form.id ? 'Update course' : 'Add course' }}</button>
+        </div>
+    </form>
+
+    <!-- Toast -->
+    <div class="toast-box" ng-if="toast">
+        <div class="toast-card" ng-class="toast.type"><i class="bi" ng-class="toast.type === 'success' ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>{{ toast.text }}</div>
+    </div>
+</div>

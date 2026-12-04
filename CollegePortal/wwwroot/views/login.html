@@ -1,8 +1,36 @@
-﻿<h4>Login</h4>
-<form ng-submit="login()" class="col-md-4">
-    <input class="form-control mb-2" type="email" placeholder="Email" ng-model="creds.email" required />
-    <input class="form-control mb-2" type="password" placeholder="Password" ng-model="creds.password" required />
-    <button class="btn btn-primary" id="loginBtn">Login</button>
-    <a href="#!/register" class="ms-2">Register</a>
-    <div class="text-danger mt-2" ng-if="error">{{ error }}</div>
-</form>
+﻿<div class="auth-wrap fade-in">
+    <div class="auth-hero" ng-include="'views/hero.html'"></div>
+    <div class="auth-form-side">
+        <div class="auth-form">
+            <h2 class="fw-bold mb-1">Welcome back</h2>
+            <p class="text-muted mb-4">Sign in to continue to your portal.</p>
+
+            <div class="alert alert-success py-2" ng-if="registered"><i class="bi bi-check-circle me-1"></i>Registered successfully. Please log in.</div>
+            <div class="alert alert-danger py-2" ng-if="error"><i class="bi bi-exclamation-triangle me-1"></i>{{ error }}</div>
+
+            <form name="lf" novalidate ng-submit="lf.$valid && login()">
+                <label class="form-label fw-semibold">Email</label>
+                <div class="input-group mb-3">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input name="email" type="email" class="form-control" placeholder="you@college.com" ng-model="creds.email" required
+                           ng-class="{'is-invalid': lf.email.$invalid && lf.$submitted}" />
+                    <div class="invalid-feedback">Enter a valid email.</div>
+                </div>
+                <label class="form-label fw-semibold">Password</label>
+                <div class="input-group mb-4">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input name="pw" ng-attr-type="{{ showPw ? 'text' : 'password' }}" class="form-control" placeholder="Your password"
+                           ng-model="creds.password" required ng-class="{'is-invalid': lf.pw.$invalid && lf.$submitted}" />
+                    <button type="button" class="btn btn-outline-secondary" ng-click="showPw = !showPw" tabindex="-1">
+                        <i class="bi" ng-class="showPw ? 'bi-eye-slash' : 'bi-eye'"></i>
+                    </button>
+                    <div class="invalid-feedback">Password is required.</div>
+                </div>
+                <button id="loginBtn" class="btn btn-brand w-100 py-2" ng-disabled="loading">
+                    <span class="spinner-border spinner-border-sm me-2" ng-if="loading"></span>{{ loading ? 'Signing in...' : 'Login' }}
+                </button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">New here? <a href="#!/register" class="fw-semibold">Create an account</a></p>
+        </div>
+    </div>
+</div>
